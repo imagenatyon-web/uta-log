@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#111412">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>UTA LOG - カラオケ記録</title>
 <style>
 :root{--bg:#101310;--panel:#1a201b;--panel2:#222a23;--text:#f2f5f0;--muted:#9aa59b;--accent:#b7f36b;--line:#303a31;--red:#ff7777}
@@ -55,7 +58,7 @@ nav button.active{color:var(--accent)}
 </head>
 <body>
 <div class="app">
-<header><div><div class="brand">UTA <span>LOG</span></div><div class="sub">YOUR KARAOKE SCORE HISTORY</div></div><div class="tag">BETA 3.1</div></header>
+<header><div><div class="brand">UTA <span>LOG</span></div><div class="sub">YOUR KARAOKE SCORE HISTORY</div></div><div class="tag">BETA 3.1.1</div></header>
 <main>
 <section id="home" class="page active">
 <h2>Dashboard</h2>
@@ -386,6 +389,9 @@ $('artistSearch').addEventListener('input',renderArtists);
 $('artistSongSort').addEventListener('change',renderArtistSongs);
 $('date').value=todayLocal();
 renderArtistOptions();renderSongOptions();render();renderMachineMaster();
+</script>
+<script>
+if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 </script>
 </body>
 </html>

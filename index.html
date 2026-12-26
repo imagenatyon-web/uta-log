@@ -47,13 +47,15 @@ nav button.active{color:var(--accent)}
 .songlink{background:none;color:var(--text);padding:0;text-align:left;border-radius:0;font-size:14px;font-weight:750}
 .chartbox{width:100%;overflow:hidden}.chartbox svg{display:block;width:100%;height:auto}.detail-stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.detail-stat .stat{padding:12px 10px}.detail-stat .value{font-size:19px}.detail-stat .label{font-size:10px}
 .machine-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.machine-panel{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}.machine-panel h3{font-size:13px;margin:0 0 10px;color:var(--accent)}.machine-panel .detail-stat{margin-top:0!important}.artist-item{padding:14px 2px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.artist-item:last-child{border-bottom:0}.artist-link{background:none;color:var(--text);padding:0;text-align:left;font-size:15px;font-weight:750}
+.toast{position:fixed;left:16px;right:16px;bottom:84px;max-width:588px;margin:auto;background:#263026;color:var(--text);border:1px solid #4b604c;border-radius:14px;padding:13px 15px;display:none;align-items:center;justify-content:space-between;gap:12px;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:13px;line-height:1.5}.toast.show{display:flex}.toast button{background:var(--accent);color:#17200f;padding:8px 13px;white-space:nowrap}.toast.best{border-color:var(--accent);background:#2c3a22}
+.sheet-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:30}.sheet-backdrop.show{display:flex}.sheet{width:100%;max-width:620px;background:var(--panel);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:20px 16px 26px}.sheet h3{margin:0 0 6px;font-size:16px}.sheet .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}.sheet .choices button{background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:16px 6px}.sheet .cancel{width:100%;margin-top:10px;background:transparent;color:var(--muted)}
 .rank-number{font-size:18px;font-weight:850;color:var(--accent);width:34px;flex-shrink:0}.rank-score{font-size:18px;font-weight:850;color:var(--accent);white-space:nowrap}.rank-filter{margin:0 0 12px}
 
 </style>
 </head>
 <body>
 <div class="app">
-<header><div><div class="brand">UTA <span>LOG</span></div><div class="sub">YOUR KARAOKE SCORE HISTORY</div></div><div class="tag">BETA 1.8</div></header>
+<header><div><div class="brand">UTA <span>LOG</span></div><div class="sub">YOUR KARAOKE SCORE HISTORY</div></div><div class="tag">BETA 3.1</div></header>
 <main>
 <section id="home" class="page active">
 <h2>Dashboard</h2>
@@ -72,7 +74,7 @@ nav button.active{color:var(--accent)}
 <div class="card">
 <form id="recordForm">
 <input type="hidden" id="editId">
-<label for="song">曲名 *</label><input id="song" maxlength="100" required>
+<label for="song">曲名 *</label><input id="song" maxlength="100" list="songOptions" autocomplete="off" required><datalist id="songOptions"></datalist>
 <label for="artist">アーティスト *</label><input id="artist" maxlength="100" list="artistOptions" autocomplete="off" required><datalist id="artistOptions"></datalist>
 <div class="grid2">
  <div><label for="score">点数 *</label><input id="score" type="number" min="0" max="100" step="0.001" inputmode="decimal" required></div>
@@ -92,8 +94,10 @@ nav button.active{color:var(--accent)}
 
 <section id="history" class="page">
 <h2>歌唱履歴</h2>
-<div class="filterrow"><input id="search" placeholder="曲名・アーティストで検索"><select id="machineFilter"><option value="ALL">すべての機種</option><optgroup label="DAM"><option>LIVE DAM AiR</option><option>LIVE DAM Ai</option><option>LIVE DAM STADIUM</option><option>LIVE DAM</option><option>DAM（機種未設定）</option></optgroup><optgroup label="JOYSOUND"><option>JOYSOUND X1</option><option>JOYSOUND MAX GO</option><option>JOYSOUND MAX</option><option>JOYSOUND 響</option><option>JOYSOUND（機種未設定）</option></optgroup></select></div>
-<div class="row" style="margin:0 3px 8px"><span class="small" id="historyCount">0件</span><select id="sort" style="width:145px;padding:8px;font-size:12px"><option value="new">新しい順</option><option value="high">点数が高い順</option><option value="low">点数が低い順</option></select></div>
+<div class="filterrow"><input id="search" placeholder="曲名・アーティスト・メモで検索"><select id="machineFilter"><option value="ALL">すべての機種</option><optgroup label="DAM"><option>LIVE DAM AiR</option><option>LIVE DAM Ai</option><option>LIVE DAM STADIUM</option><option>LIVE DAM</option><option>DAM（機種未設定）</option></optgroup><optgroup label="JOYSOUND"><option>JOYSOUND X1</option><option>JOYSOUND MAX GO</option><option>JOYSOUND MAX</option><option>JOYSOUND 響</option><option>JOYSOUND（機種未設定）</option></optgroup></select></div>
+<div class="row" style="margin:0 3px 8px;gap:8px"><label for="historyDate" class="small" style="white-space:nowrap">日付で絞り込み</label><input type="date" id="historyDate" style="max-width:155px;padding:8px;font-size:12px"><button type="button" class="secondary" onclick="clearHistoryDate()" style="width:auto;padding:8px 10px">解除</button></div>
+<div class="card" id="dailyStats" style="display:none;margin-bottom:10px"></div>
+<div class="row" style="margin:0 3px 8px"><span class="small" id="historyCount">0件</span><select id="sort" style="width:145px;padding:8px;font-size:12px"><option value="new">日付が新しい順</option><option value="old">日付が古い順</option><option value="high">点数が高い順</option><option value="low">点数が低い順</option></select></div>
 <div class="card" id="historyList"></div>
 </section>
 
@@ -107,6 +111,7 @@ nav button.active{color:var(--accent)}
 <div class="row" style="margin:12px 2px"><button class="secondary" onclick="showPage('artists')">← アーティスト一覧</button><span class="tag">ARTIST</span></div>
 <h2 id="artistDetailTitle">アーティスト</h2>
 <div class="small" id="artistSongCount"></div>
+<div class="filterrow" style="margin-top:12px"><select id="artistSongSort" aria-label="曲の並び順"><option value="recent">最近歌った順</option><option value="best">点数が高い順</option></select></div>
 <div class="card" id="artistSongs"></div>
 </section>
 
@@ -114,23 +119,23 @@ nav button.active{color:var(--accent)}
 <div class="row" style="margin:12px 2px"><button class="secondary" onclick="showPage('history')">← 履歴に戻る</button><span class="tag">SONG DETAIL</span></div>
 <h2 id="detailSongTitle">曲名</h2><div class="small" id="detailArtist"></div>
 <div id="machineDetails"></div>
-<div class="card"><div class="row"><div class="card-title">この曲の歌唱履歴</div><button class="primary" style="width:auto;margin:0;padding:9px 12px" onclick="addSameSong()">＋ もう一度歌う</button></div><div id="songRecords"></div></div>
+<div class="card"><div class="row"><div class="card-title">この曲の歌唱履歴</div><button class="primary" style="width:auto;margin:0;padding:9px 12px" onclick="addSameSong()">＋ もう一度歌う</button></div><p class="note" style="margin:8px 0">画像保存は、上の機種ごとのパネルからできます。点数推移グラフも一緒に出力されます。</p><div id="songRecords"></div></div>
 </section>
 
 <section id="songRanking" class="page">
 <h2>曲別ランキング</h2>
 <div class="card">
  <label for="rankingMachine">ランキング対象の機種</label>
- <select id="rankingMachine" class="rank-filter"><option value="ALL">すべての機種</option><optgroup label="DAM"><option>LIVE DAM AiR</option><option>LIVE DAM Ai</option><option>LIVE DAM STADIUM</option><option>LIVE DAM</option><option>DAM（機種未設定）</option></optgroup><optgroup label="JOYSOUND"><option>JOYSOUND X1</option><option>JOYSOUND MAX GO</option><option>JOYSOUND MAX</option><option>JOYSOUND 響</option><option>JOYSOUND（機種未設定）</option></optgroup></select>
- <div class="row"><span class="small" id="songRankingCount">0曲</span><span class="small">各曲の最高得点順</span></div>
+ <select id="rankingMachine" class="rank-filter"><option value="ALL">全機種</option><option value="DAM_ALL">DAM全体</option><option value="JOYSOUND_ALL">JOYSOUND全体</option><optgroup label="DAM"><option>LIVE DAM AiR</option><option>LIVE DAM Ai</option><option>LIVE DAM STADIUM</option><option>LIVE DAM</option><option>DAM（機種未設定）</option></optgroup><optgroup label="JOYSOUND"><option>JOYSOUND X1</option><option>JOYSOUND MAX GO</option><option>JOYSOUND MAX</option><option>JOYSOUND 響</option><option>JOYSOUND（機種未設定）</option></optgroup></select>
+ <div class="row"><span class="small" id="songRankingCount">0曲</span><span class="small">各曲の最高得点順</span></div><button class="secondary" style="width:100%;margin-top:10px" onclick="exportAllTimeRankingImage()">歴代ランキングを画像保存</button>
 </div>
 <div class="card" id="songRankingList"></div>
 </section>
 
 <section id="analysis" class="page">
-<h2>成績分析</h2>
-<div class="card"><div class="card-title">曲別ランキング（最高点）</div><div id="ranking"></div></div>
+<h2>機種とデータ</h2>
 <div class="card"><div class="card-title">機種別平均点</div><div id="machineStats"></div></div>
+<div class="card"><div class="card-title">機種マスター登録</div><p class="note">新しい機種が登場したら、ここから追加できます。登録した機種は記録・履歴の絞り込み・曲別ランキングで選べます。</p><label for="newMachineGroup">メーカー</label><select id="newMachineGroup"><option value="DAM">DAM</option><option value="JOYSOUND">JOYSOUND</option></select><label for="newMachineName">機種名</label><input id="newMachineName" maxlength="60" placeholder="例：LIVE DAM 新モデル"><button class="primary" type="button" onclick="registerMachine()">機種を登録する</button><div id="machineMasterList" style="margin-top:14px"></div></div>
 <div class="card"><div class="card-title">データ管理・機種変更</div><p class="note">CSVはExcelなどでも開ける形式です。機種変更時はCSVを書き出し、新しい端末で読み込んでください。完全バックアップにはJSONも利用できます。</p>
 <button class="secondary" style="width:100%;margin-top:4px" onclick="exportCSV()">CSVを書き出す</button>
 <label for="csvImportFile">CSVを読み込む</label><input id="csvImportFile" type="file" accept=".csv,text/csv">
@@ -146,33 +151,57 @@ nav button.active{color:var(--accent)}
 <button data-page="history" onclick="showPage('history')"><span class="navicon">☷</span>履歴</button>
 <button data-page="artists" onclick="showPage('artists')"><span class="navicon">♫</span>歌手</button>
 <button data-page="songRanking" onclick="showPage('songRanking')"><span class="navicon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5"/></svg></span>曲別順位</button>
-<button data-page="analysis" onclick="showPage('analysis')"><span class="navicon">▥</span>分析</button>
+<button data-page="analysis" onclick="showPage('analysis')"><span class="navicon">⚙</span>管理</button>
 </div></nav>
 </div>
+<div id="toast" class="toast" role="status"><span id="toastText"></span><button id="toastAction" type="button" style="display:none"></button></div>
+<div id="imageSheet" class="sheet-backdrop"><div class="sheet"><h3>画像に出力する件数</h3><div class="small" id="imageSheetNote"></div><div class="choices"><button type="button" onclick="chooseImageCount(10)">10件</button><button type="button" onclick="chooseImageCount(20)">20件</button><button type="button" onclick="chooseImageCount(30)">30件</button></div><button class="cancel" type="button" onclick="closeImageSheet()">キャンセル</button></div></div>
 <script>
 const KEY='utalog_records_v1';
 const MACHINE_KEY='utalog_last_machine_v1';
+const MACHINE_MASTER_KEY='utalog_machine_master_v1';
+const DEFAULT_MACHINES=[{name:'LIVE DAM AiR',group:'DAM'},{name:'LIVE DAM Ai',group:'DAM'},{name:'LIVE DAM STADIUM',group:'DAM'},{name:'LIVE DAM',group:'DAM'},{name:'DAM（機種未設定）',group:'DAM'},{name:'JOYSOUND X1',group:'JOYSOUND'},{name:'JOYSOUND MAX GO',group:'JOYSOUND'},{name:'JOYSOUND MAX',group:'JOYSOUND'},{name:'JOYSOUND 響',group:'JOYSOUND'},{name:'JOYSOUND（機種未設定）',group:'JOYSOUND'}];
+let machineMaster=[];
+try{machineMaster=JSON.parse(localStorage.getItem(MACHINE_MASTER_KEY)||'[]');if(!Array.isArray(machineMaster))machineMaster=[];}catch(e){machineMaster=[];}
 let records=[];
 try{records=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(records))records=[];}catch(e){records=[];}
 records=records.map(r=>({...r,machine:r.machine==='DAM'?'DAM（機種未設定）':r.machine==='JOYSOUND'?'JOYSOUND（機種未設定）':r.machine}));
 const $=id=>document.getElementById(id);
+function todayLocal(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function normalizeText(v){return String(v??'').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/\s+/g,'');}
+let toastTimer=null,toastActionFn=null;
+function showToast(message,actionLabel='',actionFn=null,best=false){const t=$('toast');$('toastText').textContent=message;t.classList.toggle('best',best);t.classList.add('show');const b=$('toastAction');toastActionFn=actionFn;b.style.display=actionLabel?'block':'none';b.textContent=actionLabel;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),actionLabel?7000:4500);}
+function inferMachineGroup(name){return /^(DAM|LIVE DAM)/i.test(String(name||'').trim())?'DAM':'JOYSOUND';}
+function registerUnknownMachines(list){let changed=false;(list||[]).forEach(r=>{const name=String(r&&r.machine||'').trim();if(name&&!allMachines().some(m=>m.name===name)){machineMaster.push({name,group:inferMachineGroup(name)});changed=true;}});if(changed){try{localStorage.setItem(MACHINE_MASTER_KEY,JSON.stringify(machineMaster));}catch(e){}}return changed;}
+function allMachines(){const map=new Map();[...DEFAULT_MACHINES,...machineMaster].forEach(m=>{if(m&&m.name&&m.group&&!map.has(m.name))map.set(m.name,{name:m.name,group:m.group});});return [...map.values()];}
+function populateMachineSelects(){const configs=[['machine',false],['machineFilter',true],['rankingMachine',true]];configs.forEach(([id,all])=>{const el=$(id);if(!el)return;const old=el.value;el.innerHTML=all?'<option value="ALL">全機種</option>':'';if(id==='rankingMachine'){el.insertAdjacentHTML('beforeend','<option value="DAM_ALL">DAM全体</option><option value="JOYSOUND_ALL">JOYSOUND全体</option>');}['DAM','JOYSOUND'].forEach(group=>{const og=document.createElement('optgroup');og.label=group;allMachines().filter(m=>m.group===group).forEach(m=>{const op=document.createElement('option');op.value=m.name;op.textContent=m.name;og.appendChild(op);});el.appendChild(og);});if([...el.options].some(o=>o.value===old))el.value=old;});}
+registerUnknownMachines(records);
+populateMachineSelects();
 const savedMachine=localStorage.getItem(MACHINE_KEY);
 if(savedMachine && [...$('machine').options].some(o=>o.value===savedMachine)) $('machine').value=savedMachine;
 $('machine').addEventListener('change',()=>localStorage.setItem(MACHINE_KEY,$('machine').value));
+$('toastAction').addEventListener('click',()=>{if(toastActionFn)toastActionFn();$('toast').classList.remove('show');});
+function autofillArtist(){const q=normalizeText($('song').value);if(!q)return;const artists=[...new Set(records.filter(r=>normalizeText(r.song)===q).map(r=>r.artist.trim()))];if(artists.length===1)$('artist').value=artists[0];}
+$('song').addEventListener('change',autofillArtist);
+$('song').addEventListener('input',()=>{if(records.some(r=>normalizeText(r.song)===normalizeText($('song').value)))autofillArtist();});
 const fmt=n=>Number(n).toFixed(3);
-function save(){localStorage.setItem(KEY,JSON.stringify(records));render();renderArtistOptions();}
-function machineGroup(m){return String(m||'').startsWith('DAM')||String(m||'').startsWith('LIVE DAM')?'DAM':'JOYSOUND';}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(records));}catch(e){alert('保存できませんでした。ブラウザの保存容量や設定を確認してください。');return false;}render();renderArtistOptions();renderSongOptions();return true;}
+function machineGroup(m){const registered=allMachines().find(x=>x.name===m);if(registered)return registered.group;return String(m||'').startsWith('DAM')||String(m||'').startsWith('LIVE DAM')?'DAM':'JOYSOUND';}
 function uniqueMachines(){return [...new Set(records.map(r=>r.machine).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ja'));}
+function registerMachine(){const name=$('newMachineName').value.trim(),group=$('newMachineGroup').value;if(!name){alert('機種名を入力してください');return;}if(allMachines().some(m=>m.name.toLowerCase()===name.toLowerCase())){alert('その機種はすでに登録されています');return;}machineMaster.push({name,group});localStorage.setItem(MACHINE_MASTER_KEY,JSON.stringify(machineMaster));populateMachineSelects();$('machine').value=name;localStorage.setItem(MACHINE_KEY,name);$('newMachineName').value='';renderMachineMaster();alert('機種を登録しました');}
+function editMachine(oldName){const item=machineMaster.find(m=>m.name===oldName);if(!item){alert('標準機種は編集できません');return;}const nextName=prompt('新しい機種名を入力してください',oldName);if(nextName===null)return;const name=nextName.trim();if(!name){alert('機種名を空にはできません');return;}if(allMachines().some(m=>m.name.toLowerCase()===name.toLowerCase()&&m.name!==oldName)){alert('その機種名はすでに使われています');return;}item.name=name;records=records.map(r=>r.machine===oldName?{...r,machine:name}:r);if(localStorage.getItem(MACHINE_KEY)===oldName)localStorage.setItem(MACHINE_KEY,name);localStorage.setItem(MACHINE_MASTER_KEY,JSON.stringify(machineMaster));save();populateMachineSelects();renderMachineMaster();alert('機種名を変更しました。過去の記録にも反映しています。');}
+function deleteMachine(name){const item=machineMaster.find(m=>m.name===name);if(!item){alert('標準機種は削除できません');return;}const count=records.filter(r=>r.machine===name).length;if(count){alert(`この機種は過去の記録で${count}回使われています。記録が残っている間は削除できません。先に各記録の機種を変更してください。`);return;}if(!confirm(`「${name}」を機種マスターから削除しますか？`))return;machineMaster=machineMaster.filter(m=>m.name!==name);localStorage.setItem(MACHINE_MASTER_KEY,JSON.stringify(machineMaster));if(localStorage.getItem(MACHINE_KEY)===name){localStorage.removeItem(MACHINE_KEY);$('machine').selectedIndex=0;}populateMachineSelects();renderMachineMaster();alert('機種を削除しました');}
+function renderMachineMaster(){const el=$('machineMasterList');if(!el)return;el.innerHTML=['DAM','JOYSOUND'].map(group=>{const items=allMachines().filter(m=>m.group===group);return `<div style="margin:10px 0"><strong>${group}</strong>${items.map(m=>{const custom=machineMaster.some(x=>x.name===m.name);return `<div style="padding:9px 0;border-bottom:1px solid var(--line)"><div class="row small"><span style="min-width:0;overflow-wrap:anywhere">${escapeHtml(m.name)}${custom?' <span style="color:var(--accent)">追加登録</span>':' <span>標準</span>'}</span></div>${custom?`<div style="display:flex;gap:8px;margin-top:7px"><button class="secondary" style="padding:6px 10px;font-size:11px" onclick="editMachine('${escapeJs(m.name)}')">編集</button><button class="danger" style="padding:6px 10px;font-size:11px" onclick="deleteMachine('${escapeJs(m.name)}')">削除</button></div>`:''}</div>`}).join('')}</div>`}).join('');}
 let currentSong=null;
-function showPage(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===page));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='history')renderHistory();if(page==='artists')renderArtists();if(page==='analysis')renderAnalysis();if(page==='songRanking')renderSongRanking();window.scrollTo(0,0);}
-function addSong(r){return `<div class="song"><div class="row"><div style="min-width:0"><button class="songlink" onclick="openSongDetailById('${r.id}')">${escapeHtml(r.song)}</button><div class="artist">${escapeHtml(r.artist)} ・ ${r.date} ・ ${r.machine}</div></div><div class="score">${fmt(r.score)}</div></div><div class="row" style="margin-top:5px"><span class="small">${r.memo?escapeHtml(r.memo):""}</span><span><button class="secondary" style="padding:6px 9px;font-size:11px" onclick="editRecord('${r.id}')">編集</button> <button class="danger" onclick="deleteRecord('${r.id}')">削除</button></span></div></div>`;}
+function showPage(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===page));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='record'&&!$('editId').value)$('date').value=todayLocal();if(page==='history')renderHistory();if(page==='artists')renderArtists();if(page==='analysis'){renderAnalysis();renderMachineMaster();}if(page==='songRanking')renderSongRanking();window.scrollTo(0,0);}
+function addSong(r){return `<div class="song"><div class="row"><div style="min-width:0"><button class="songlink" onclick="openSongDetailById('${r.id}')">${escapeHtml(r.song)}</button><div class="artist">${escapeHtml(r.artist)} ・ ${escapeHtml(r.date)} ・ ${escapeHtml(r.machine)}</div></div><div class="score">${fmt(r.score)}</div></div><div class="row" style="margin-top:5px"><span class="small">${r.memo?escapeHtml(r.memo):""}</span><span><button class="secondary" style="padding:6px 9px;font-size:11px" onclick="editRecord('${r.id}')">編集</button> <button class="danger" onclick="deleteRecord('${r.id}')">削除</button></span></div></div>`;}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function render(){
  $('total').textContent=records.length;
  $('average').innerHTML=records.length?fmt(records.reduce((a,r)=>a+Number(r.score),0)/records.length)+'<span class="unit">点</span>':'--<span class="unit">点</span>';
  $('best').innerHTML=records.length?fmt(Math.max(...records.map(r=>Number(r.score))))+'<span class="unit">点</span>':'--<span class="unit">点</span>';
  $('songs').textContent=new Set(records.map(r=>r.song.trim().toLowerCase()+'|'+r.artist.trim().toLowerCase())).size;
- const recent=[...records].sort((a,b)=>b.date.localeCompare(a.date)||b.created-b.created).slice(0,5);
+ const recent=newestFirst(records).slice(0,5);
  $('recent').innerHTML=recent.length?recent.map(addSong).join(''):'<div class="empty">まだ記録がありません。最初の1曲を登録してみよう。</div>';
  $('machines').innerHTML=['DAM','JOYSOUND'].map(g=>{let a=records.filter(r=>machineGroup(r.machine)===g);return `<div style="margin:10px 0"><div class="row"><strong>${g}</strong><strong>${a.length}回</strong></div>${[...new Set(a.map(r=>r.machine))].map(m=>`<div class="row small" style="margin:6px 0 0 10px"><span>${escapeHtml(m)}</span><span>${a.filter(r=>r.machine===m).length}回</span></div>`).join('')}</div>`}).join('');
  renderHistory();
@@ -183,22 +212,52 @@ $('recordForm').addEventListener('submit',e=>{
  if(!Number.isFinite(score)||score<0||score>100){alert('点数は0〜100で入力してください');return;}
  const editId=$('editId').value;
  const payload={song:$('song').value.trim(),artist:$('artist').value.trim(),score,date:$('date').value,machine:$('machine').value,memo:$('memo').value.trim()};
+ if(!payload.song||!payload.artist){alert('曲名とアーティストを入力してください');return;}
+ if(!payload.machine){alert('機種を選択してください');return;}
+ const previous=records.filter(r=>r.id!==editId&&songKey(r.song,r.artist)===songKey(payload.song,payload.artist)&&r.machine===payload.machine);
+ const previousBest=previous.length?Math.max(...previous.map(r=>Number(r.score))):null;
  localStorage.setItem(MACHINE_KEY,payload.machine);
  if(editId){const index=records.findIndex(r=>r.id===editId);if(index!==-1)records[index]={...records[index],...payload};}
  else records.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),...payload,created:Date.now()});
- save();resetRecordForm();alert(editId?'記録を更新しました':'記録を保存しました');showPage('home');
+ if(!save())return;
+ resetRecordForm();
+ let message=editId?'記録を更新しました':'記録を保存しました';
+ let best=false;
+ if(previousBest===null&&!editId){message=`初記録！ ${payload.song}（${payload.machine}） ${fmt(score)}点`;best=true;}
+ else if(previousBest!==null&&score>previousBest){message=`🎉 自己ベスト更新！ ${payload.song}（${payload.machine}） ${fmt(previousBest)} → ${fmt(score)}点（+${fmt(score-previousBest)}）`;best=true;}
+ showToast(message,'','',best);
+ showPage('home');
 });
 function editRecord(id){const r=records.find(x=>x.id===id);if(!r)return;$('editId').value=r.id;$('song').value=r.song;$('artist').value=r.artist;$('score').value=r.score;$('machine').value=r.machine;$('date').value=r.date;$('memo').value=r.memo||'';$('recordHeading').textContent='記録を編集';$('saveButton').textContent='変更を保存する';$('cancelEdit').style.display='block';showPage('record');}
-function resetRecordForm(){$('recordForm').reset();const lastMachine=localStorage.getItem(MACHINE_KEY);if(lastMachine && [...$('machine').options].some(o=>o.value===lastMachine)) $('machine').value=lastMachine;$('editId').value='';$('recordHeading').textContent='点数を記録する';$('saveButton').textContent='記録を保存する';$('cancelEdit').style.display='none';$('date').value=new Date().toISOString().slice(0,10);}
-function deleteRecord(id){if(!confirm('この記録を削除しますか？'))return;records=records.filter(r=>r.id!==id);save();}
+function resetRecordForm(){$('recordForm').reset();const lastMachine=localStorage.getItem(MACHINE_KEY);if(lastMachine && [...$('machine').options].some(o=>o.value===lastMachine)) $('machine').value=lastMachine;$('editId').value='';$('recordHeading').textContent='点数を記録する';$('saveButton').textContent='記録を保存する';$('cancelEdit').style.display='none';$('date').value=todayLocal();}
+function deleteRecord(id){const index=records.findIndex(r=>r.id===id);if(index===-1)return false;const removed=records[index];records.splice(index,1);save();showToast(`「${removed.song}」の記録を削除しました`,'元に戻す',()=>{records.splice(Math.min(index,records.length),0,removed);save();if(currentSong&&songKey(removed.song,removed.artist)===songKey(currentSong.song,currentSong.artist)&&document.querySelector('.page.active')?.id==='songDetail')openSongDetail(currentSong.song,currentSong.artist);showToast('削除を取り消しました');});return true;}
+function deleteSongRecord(id,song,artist){if(!deleteRecord(id))return;if(records.some(r=>songKey(r.song,r.artist)===songKey(song,artist)))openSongDetail(song,artist);else{currentSong=null;showPage('history');}}
+function newestFirst(list){
+ const positions=new Map(records.map((r,i)=>[r.id,i]));
+ return [...list].sort((a,b)=>{
+  const byDate=String(b.date||'').localeCompare(String(a.date||''));
+  if(byDate)return byDate;
+  const ac=Number(a.created)||0,bc=Number(b.created)||0;
+  if(ac&&bc&&ac!==bc)return bc-ac;
+  return (positions.get(b.id)??0)-(positions.get(a.id)??0);
+ });
+}
 function renderHistory(){
  if(!$('historyList'))return;
- const q=$('search').value.trim().toLowerCase(),m=$('machineFilter').value,s=$('sort').value;
- let a=records.filter(r=>(m==='ALL'||r.machine===m)&&(!q||(r.song+' '+r.artist).toLowerCase().includes(q)));
- a.sort((x,y)=>s==='high'?y.score-x.score:s==='low'?x.score-y.score:y.date.localeCompare(x.date)||y.created-x.created);
+ const q=normalizeText($('search').value),m=$('machineFilter').value,s=$('sort').value,selectedDate=$('historyDate').value;
+ const dateRecords=selectedDate?records.filter(r=>r.date===selectedDate&&(m==='ALL'||r.machine===m)):[];
+ const stats=$('dailyStats');
+ if(selectedDate){
+  const scores=dateRecords.map(r=>Number(r.score)).filter(Number.isFinite);
+  stats.style.display='block';
+  stats.innerHTML=`<div class="card-title">${escapeHtml(selectedDate)} の記録</div>${scores.length?`<div class="detail-stat"><div class="stat"><div class="label">歌唱曲数</div><div class="value">${dateRecords.length}</div></div><div class="stat"><div class="label">平均点</div><div class="value">${fmt(scores.reduce((x,y)=>x+y,0)/scores.length)}</div></div><div class="stat"><div class="label">最高点</div><div class="value">${fmt(Math.max(...scores))}</div></div></div><button class="secondary" style="width:100%;margin-top:12px" onclick="exportDailyRankingImage()">この日のランキングを画像保存</button>`:'<div class="small">この日の記録はありません。</div>'}`;
+ }else{stats.style.display='none';stats.innerHTML='';}
+ let a=records.filter(r=>(!selectedDate||r.date===selectedDate)&&(m==='ALL'||r.machine===m)&&(!q||normalizeText(r.song+' '+r.artist+' '+(r.memo||'')+' '+r.machine).includes(q)));
+ a=s==='high'?[...a].sort((x,y)=>Number(y.score)-Number(x.score)):s==='low'?[...a].sort((x,y)=>Number(x.score)-Number(y.score)):s==='old'?[...a].sort((x,y)=>String(x.date||'').localeCompare(String(y.date||''))||(Number(x.created)||0)-(Number(y.created)||0)):newestFirst(a);
  $('historyCount').textContent=a.length+'件';
  $('historyList').innerHTML=a.length?a.map(addSong).join(''):'<div class="empty">該当する記録がありません。</div>';
 }
+function clearHistoryDate(){$('historyDate').value='';renderHistory();}
 function songKey(song,artist){return String(song).trim().toLocaleLowerCase()+'|||'+String(artist).trim().toLocaleLowerCase();}
 function openSongDetailById(id){const r=records.find(x=>x.id===id);if(!r)return;openSongDetail(r.song,r.artist);}
 function openSongDetail(song,artist){
@@ -206,11 +265,11 @@ function openSongDetail(song,artist){
  const a=records.filter(r=>songKey(r.song,r.artist)===songKey(song,artist)).sort((x,y)=>x.date.localeCompare(y.date)||(x.created||0)-(y.created||0));
  if(!a.length)return;
  $('detailSongTitle').textContent=song;$('detailArtist').textContent=artist;
- $('machineDetails').innerHTML=uniqueMachines().filter(m=>a.some(r=>r.machine===m)).map(m=>{const list=a.filter(r=>r.machine===m);const scores=list.map(r=>Number(r.score));const bestFive=[...list].sort((x,y)=>Number(y.score)-Number(x.score)||y.date.localeCompare(x.date)||(y.created||0)-(x.created||0)).slice(0,5);return `<div class="machine-panel"><h3>${escapeHtml(m)}</h3><div class="detail-stat"><div class="stat"><div class="label">最高点</div><div class="value">${fmt(Math.max(...scores))}</div></div><div class="stat"><div class="label">平均点</div><div class="value">${fmt(scores.reduce((x,y)=>x+y,0)/scores.length)}</div></div><div class="stat"><div class="label">歌唱回数</div><div class="value">${list.length}</div></div></div><div style="margin-top:14px"><div class="row" style="margin-bottom:7px"><strong style="font-size:12px">🏆 ベスト5</strong><span class="small">${bestFive.length}件</span></div>${bestFive.map((r,i)=>`<div class="row" style="padding:8px 2px;border-bottom:1px solid var(--line)"><div style="display:flex;align-items:center;gap:10px"><span class="rank-number" style="font-size:14px;width:28px">${i+1}<span style="font-size:10px">位</span></span><span class="small">${escapeHtml(r.date)}</span></div><strong class="rank-score" style="font-size:15px">${fmt(r.score)}点</strong></div>`).join('')}</div><div class="row" style="margin:12px 0 8px"><span class="small">点数の推移</span><span class="small">歌唱日順</span></div><div class="chartbox">${buildScoreChart(list)}</div></div>`}).join('');
- $('songRecords').innerHTML=[...a].reverse().map(r=>`<div class="song"><div class="row"><div><div class="songname">${escapeHtml(r.date)} ・ ${r.machine}</div><div class="artist">${r.memo?escapeHtml(r.memo):'メモなし'}</div></div><div class="score">${fmt(r.score)}</div></div><div style="text-align:right"><button class="secondary" style="padding:6px 9px;font-size:11px" onclick="editRecord('${r.id}')">編集</button> <button class="danger" onclick="deleteRecord('${r.id}');openSongDetail('${escapeJs(song)}','${escapeJs(artist)}')">削除</button></div></div>`).join('');
+ $('machineDetails').innerHTML=uniqueMachines().filter(m=>a.some(r=>r.machine===m)).map(m=>{const list=a.filter(r=>r.machine===m);const scores=list.map(r=>Number(r.score));const bestFive=[...list].sort((x,y)=>Number(y.score)-Number(x.score)||y.date.localeCompare(x.date)||(y.created||0)-(x.created||0)).slice(0,5);return `<div class="machine-panel"><h3>${escapeHtml(m)}</h3><div class="detail-stat"><div class="stat"><div class="label">最高点</div><div class="value">${fmt(Math.max(...scores))}</div></div><div class="stat"><div class="label">平均点</div><div class="value">${fmt(scores.reduce((x,y)=>x+y,0)/scores.length)}</div></div><div class="stat"><div class="label">歌唱回数</div><div class="value">${list.length}</div></div></div><div style="margin-top:14px"><div class="row" style="margin-bottom:7px"><strong style="font-size:12px">🏆 ベスト5</strong><span class="small">${bestFive.length}件</span></div>${bestFive.map((r,i)=>`<div class="row" style="padding:8px 2px;border-bottom:1px solid var(--line)"><div style="display:flex;align-items:center;gap:10px"><span class="rank-number" style="font-size:14px;width:28px">${i+1}<span style="font-size:10px">位</span></span><span class="small">${escapeHtml(r.date)}</span></div><strong class="rank-score" style="font-size:15px">${fmt(r.score)}点</strong></div>`).join('')}</div><div class="row" style="margin:12px 0 8px"><span class="small">点数の推移</span><span class="small">歌唱日順</span></div><div class="chartbox">${buildScoreChart(list)}</div><button class="secondary" style="width:100%;margin-top:12px" onclick="exportSongMachineRecordsImage('${escapeJs(m)}')">この機種の記録をグラフ付きで画像保存</button></div>`}).join('');
+ $('songRecords').innerHTML=[...a].reverse().map(r=>`<div class="song"><div class="row"><div><div class="songname">${escapeHtml(r.date)} ・ ${escapeHtml(r.machine)}</div><div class="artist">${r.memo?escapeHtml(r.memo):'メモなし'}</div></div><div class="score">${fmt(r.score)}</div></div><div style="text-align:right"><button class="secondary" style="padding:6px 9px;font-size:11px" onclick="editRecord('${r.id}')">編集</button> <button class="danger" onclick="deleteSongRecord('${r.id}','${escapeJs(song)}','${escapeJs(artist)}')">削除</button></div></div>`).join('');
  showPage('songDetail');
 }
-function escapeJs(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,' ');}
+function escapeJs(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/[\r\n]/g,' ');}
 function buildScoreChart(a){
  const w=320,h=178,left=36,right=12,top=12,bottom=34,plotW=w-left-right,plotH=h-top-bottom;
  const min=70,max=100;
@@ -222,13 +281,16 @@ function buildScoreChart(a){
  let labels=a.map((r,i)=>{if(a.length>7&&i!==0&&i!==a.length-1&&i%Math.ceil(a.length/5)!==0)return '';return `<text x="${x(i)}" y="${h-10}" fill="#9aa59b" font-size="9" text-anchor="middle">${escapeHtml(r.date.slice(5))}</text>`}).join('');
  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="曲の点数推移グラフ">${grid}<polyline points="${pts}" fill="none" stroke="#b7f36b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${dots}${labels}</svg>`;
 }
+function renderSongOptions(){const names=[...new Set(records.map(r=>r.song.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ja'));$('songOptions').innerHTML=names.map(n=>`<option value="${escapeHtml(n)}"></option>`).join('');}
 function renderArtistOptions(){const names=[...new Set(records.map(r=>r.artist.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ja'));$('artistOptions').innerHTML=names.map(n=>`<option value="${escapeHtml(n)}"></option>`).join('');}
-function renderArtists(){const q=($('artistSearch').value||'').trim().toLowerCase();const groups={};records.forEach(r=>{const key=r.artist.trim().toLowerCase();if(!groups[key])groups[key]={name:r.artist.trim(),records:[],latest:r.date};groups[key].records.push(r);if(r.date>groups[key].latest)groups[key].latest=r.date;});const list=Object.values(groups).filter(g=>g.name.toLowerCase().includes(q)).sort((a,b)=>b.latest.localeCompare(a.latest)||a.name.localeCompare(b.name,'ja'));$('artistList').innerHTML=list.length?list.map(g=>`<div class="artist-item"><div><button class="artist-link" onclick="openArtistDetail('${escapeJs(g.name)}')">${escapeHtml(g.name)}</button><div class="small" style="margin-top:4px">${g.records.length}回 ・ 最終歌唱 ${g.latest}</div></div><span class="small">${new Set(g.records.map(r=>r.song.trim().toLowerCase())).size}曲　›</span></div>`).join(''):'<div class="empty">アーティストの記録がありません。</div>';}
-function openArtistDetail(name){const list=records.filter(r=>r.artist.trim().toLowerCase()===name.trim().toLowerCase());$('artistDetailTitle').textContent=name;$('artistSongCount').textContent=`${new Set(list.map(r=>r.song.trim().toLowerCase())).size}曲 ・ ${list.length}回の歌唱記録`;const groups={};list.forEach(r=>{const k=r.song.trim().toLowerCase();if(!groups[k])groups[k]={song:r.song,artist:r.artist,records:[],latest:r.date};groups[k].records.push(r);if(r.date>groups[k].latest)groups[k].latest=r.date;});const songs=Object.values(groups).sort((a,b)=>b.latest.localeCompare(a.latest));$('artistSongs').innerHTML=songs.map(g=>`<div class="song"><div class="row"><div><button class="songlink" onclick="openSongDetail('${escapeJs(g.song)}','${escapeJs(g.artist)}')">${escapeHtml(g.song)}</button><div class="artist">${g.records.length}回 ・ 最終 ${g.latest}</div></div><div class="score">${fmt(Math.max(...g.records.map(r=>Number(r.score))))}</div></div><div class="small" style="margin-top:5px">${[...new Set(g.records.map(r=>r.machine))].join(' / ')}</div></div>`).join('');showPage('artistDetail');}
+function renderArtists(){const q=normalizeText($('artistSearch').value||'');const groups={};records.forEach(r=>{const key=r.artist.trim().toLowerCase();if(!groups[key])groups[key]={name:r.artist.trim(),records:[],latest:r.date};groups[key].records.push(r);if(r.date>groups[key].latest)groups[key].latest=r.date;});const list=Object.values(groups).filter(g=>normalizeText(g.name).includes(q)).sort((a,b)=>b.latest.localeCompare(a.latest)||a.name.localeCompare(b.name,'ja'));$('artistList').innerHTML=list.length?list.map(g=>`<div class="artist-item"><div><button class="artist-link" onclick="openArtistDetail('${escapeJs(g.name)}')">${escapeHtml(g.name)}</button><div class="small" style="margin-top:4px">${g.records.length}回 ・ 最終歌唱 ${g.latest}</div></div><span class="small">${new Set(g.records.map(r=>r.song.trim().toLowerCase())).size}曲　›</span></div>`).join(''):'<div class="empty">アーティストの記録がありません。</div>';}
+let currentArtistName='';
+function renderArtistSongs(){if(!currentArtistName)return;const list=records.filter(r=>r.artist.trim().toLowerCase()===currentArtistName.trim().toLowerCase());const groups={};list.forEach(r=>{const k=r.song.trim().toLowerCase();if(!groups[k])groups[k]={song:r.song,artist:r.artist,records:[],latest:r.date,latestCreated:Number(r.created)||0,best:Number(r.score)};groups[k].records.push(r);if(r.date>groups[k].latest||(r.date===groups[k].latest&&(Number(r.created)||0)>groups[k].latestCreated)){groups[k].latest=r.date;groups[k].latestCreated=Number(r.created)||0;}groups[k].best=Math.max(groups[k].best,Number(r.score));});const mode=$('artistSongSort')?.value||'recent';const songs=Object.values(groups).sort((a,b)=>mode==='best'?(b.best-a.best||b.latest.localeCompare(a.latest)||a.song.localeCompare(b.song,'ja')):(b.latest.localeCompare(a.latest)||b.latestCreated-a.latestCreated||a.song.localeCompare(b.song,'ja')));$('artistSongs').innerHTML=songs.map(g=>`<div class="song"><div class="row"><div><button class="songlink" onclick="openSongDetail('${escapeJs(g.song)}','${escapeJs(g.artist)}')">${escapeHtml(g.song)}</button><div class="artist">${g.records.length}回 ・ 最終 ${g.latest}</div></div><div class="score">${fmt(g.best)}</div></div><div class="small" style="margin-top:5px">${[...new Set(g.records.map(r=>r.machine))].map(escapeHtml).join(' / ')}</div></div>`).join('')||'<div class="empty">曲の記録がありません。</div>';}
+function openArtistDetail(name){currentArtistName=name;const list=records.filter(r=>r.artist.trim().toLowerCase()===name.trim().toLowerCase());$('artistDetailTitle').textContent=name;$('artistSongCount').textContent=`${new Set(list.map(r=>r.song.trim().toLowerCase())).size}曲 ・ ${list.length}回の歌唱記録`;$('artistSongSort').value='recent';renderArtistSongs();showPage('artistDetail');}
 function addSameSong(){if(!currentSong)return;resetRecordForm();$('song').value=currentSong.song;$('artist').value=currentSong.artist;$('recordHeading').textContent='同じ曲をもう一度記録';showPage('record');}
 function renderSongRanking(){
  const machine=$('rankingMachine').value;
- const filtered=records.filter(r=>machine==='ALL'||r.machine===machine);
+ const filtered=records.filter(r=>machine==='ALL'||(machine==='DAM_ALL'&&machineGroup(r.machine)==='DAM')||(machine==='JOYSOUND_ALL'&&machineGroup(r.machine)==='JOYSOUND')||r.machine===machine);
  const groups={};
  filtered.forEach(r=>{
   const key=r.song.trim().toLowerCase()+'|||'+r.artist.trim().toLowerCase();
@@ -238,30 +300,92 @@ function renderSongRanking(){
  });
  const ranked=Object.values(groups).sort((a,b)=>Number(b.best.score)-Number(a.best.score)||a.song.localeCompare(b.song,'ja')||a.artist.localeCompare(b.artist,'ja'));
  $('songRankingCount').textContent=ranked.length+'曲';
- $('songRankingList').innerHTML=ranked.length?ranked.map((g,i)=>`<div class="song"><div class="row" style="align-items:flex-start"><div style="display:flex;gap:10px;min-width:0;align-items:center;flex:1"><div class="rank-number">${i+1}<span style="font-size:11px">位</span></div><div style="min-width:0"><button class="songlink" onclick="openSongDetail('${escapeJs(g.song)}','${escapeJs(g.artist)}')">${escapeHtml(g.song)}</button><div class="artist">${escapeHtml(g.artist)}</div></div></div><div style="text-align:right"><div class="rank-score">${fmt(g.best.score)}</div><div class="small">${g.best.date}</div></div></div><div class="small" style="margin:7px 0 0 44px">${g.records.length}回歌唱 ・ ${machine==='ALL'?'最高点の機種：'+escapeHtml(g.best.machine):escapeHtml(machine)}</div></div>`).join(''):'<div class="empty">この機種の記録はまだありません。</div>';
+ $('songRankingList').innerHTML=ranked.length?ranked.map((g,i)=>`<div class="song"><div class="row" style="align-items:flex-start"><div style="display:flex;gap:10px;min-width:0;align-items:center;flex:1"><div class="rank-number">${i+1}<span style="font-size:11px">位</span></div><div style="min-width:0"><button class="songlink" onclick="openSongDetail('${escapeJs(g.song)}','${escapeJs(g.artist)}')">${escapeHtml(g.song)}</button><div class="artist">${escapeHtml(g.artist)}</div></div></div><div style="text-align:right"><div class="rank-score">${fmt(g.best.score)}</div><div class="small">${g.best.date}</div></div></div><div class="small" style="margin:7px 0 0 44px">${g.records.length}回歌唱 ・ ${machine==='ALL'?'全機種 ・ 最高点：'+escapeHtml(g.best.machine):machine==='DAM_ALL'?'DAM全体 ・ 最高点：'+escapeHtml(g.best.machine):machine==='JOYSOUND_ALL'?'JOYSOUND全体 ・ 最高点：'+escapeHtml(g.best.machine):escapeHtml(machine)}</div></div>`).join(''):`<div class="empty">${machine==='DAM_ALL'?'DAM':machine==='JOYSOUND_ALL'?'JOYSOUND':machine==='ALL'?'全機種':'この機種'}の記録はまだありません。</div>`;
 }
 $('rankingMachine').addEventListener('change',renderSongRanking);
 function renderAnalysis(){
- const groups={};
- records.forEach(r=>{let k=r.song+'|||'+r.artist;if(!groups[k])groups[k]={song:r.song,artist:r.artist,scores:[]};groups[k].scores.push(Number(r.score));});
- const ranked=Object.values(groups).sort((a,b)=>Math.max(...b.scores)-Math.max(...a.scores)).slice(0,10);
- $('ranking').innerHTML=ranked.length?ranked.map((g,i)=>`<div class="song"><div class="row"><div><div class="songname">${i+1}. ${escapeHtml(g.song)}</div><div class="artist">${escapeHtml(g.artist)} ・ ${g.scores.length}回</div></div><div class="score">${fmt(Math.max(...g.scores))}</div></div><div class="small">平均 ${fmt(g.scores.reduce((a,b)=>a+b,0)/g.scores.length)} 点</div></div>`).join(''):'<div class="empty">記録が増えるとランキングが表示されます。</div>';
  $('machineStats').innerHTML=['DAM','JOYSOUND'].map(g=>{let a=records.filter(r=>machineGroup(r.machine)===g);let avg=a.length?a.reduce((s,r)=>s+Number(r.score),0)/a.length:null;return `<div style="margin:12px 0"><div class="row"><strong>${g} 全体</strong><strong>${avg===null?'--':fmt(avg)+'点'} <span class="small">(${a.length}回)</span></strong></div>${uniqueMachines().filter(m=>machineGroup(m)===g).map(m=>{let b=a.filter(r=>r.machine===m),v=b.reduce((s,r)=>s+Number(r.score),0)/b.length;return `<div class="row small" style="margin:7px 0 0 10px"><span>${escapeHtml(m)}</span><strong>${fmt(v)}点 (${b.length}回)</strong></div>`}).join('')}</div>`}).join('');
 }
+function xmlEscape(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));}
+function exportImage(title,subtitle,rows,filename,summary='',chartSvg=''){
+ if(!rows.length){alert('画像にする記録がありません');return;}
+ // Instagram stories / standard portrait canvas: fixed 1080 x 1920 regardless of row count.
+ // When a chart is included it occupies the band under the header, and the rows start below it.
+ const width=1080,height=1920,top=chartSvg?880:390,bottom=1780,available=bottom-top,rowH=Math.min(64,available/rows.length);
+ const compact=Math.min(1,rowH/58),mainSize=Math.max(12,Math.round(23*compact)),subSize=Math.max(9,Math.round(14*compact)),scoreSize=Math.max(12,Math.round(23*compact));
+ const charW=c=>/[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe6f\uff00-\uff60\u20000-\u2fffd]/.test(c)?1:.55;
+ const truncate=(v,maxWidth,fontSize)=>{v=String(v??'');let w=0,out='';for(const c of v){const cw=charW(c)*fontSize;if(w+cw>maxWidth-fontSize){return out+'…';}out+=c;w+=cw;}return out;};
+ const rowSvg=rows.map((r,i)=>{const cy=top+i*rowH+rowH/2;const rh=Math.max(18,rowH-7);const showSub=!!r.sub&&rowH>=38;const main=truncate(r.main,665,mainSize),sub=showSub?truncate(r.sub,835,subSize):'',rank=String(r.rank||i+1);return `<rect x="48" y="${cy-rh/2}" width="984" height="${rh}" rx="${Math.min(15,rh/3)}" fill="${i%2?'#1b251f':'#202c24'}" stroke="#344438" stroke-width="1"/><text x="76" y="${cy+mainSize*.34}" fill="#b7f36b" font-size="${Math.max(12,mainSize)}" font-weight="800">${xmlEscape(rank)}</text><text x="145" y="${cy-(sub?3:0)+mainSize*.34}" fill="#f2f5f0" font-size="${mainSize}" font-weight="700">${xmlEscape(main)}</text>${sub?`<text x="145" y="${cy+subSize+8}" fill="#9eada1" font-size="${subSize}">${xmlEscape(sub)}</text>`:''}<text x="1000" y="${cy+scoreSize*.34}" text-anchor="end" fill="#c5ff79" font-size="${scoreSize}" font-weight="850">${xmlEscape(r.score||'')}</text>`}).join('');
+ const safeTitle=xmlEscape(truncate(title,955,54)),safeSubtitle=xmlEscape(truncate(subtitle,955,25)),safeSummary=xmlEscape(truncate(summary,955,20));
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101713"/><stop offset=".55" stop-color="#17231b"/><stop offset="1" stop-color="#0c120f"/></linearGradient><linearGradient id="lime" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#d7ff9a"/><stop offset="1" stop-color="#91d84e"/></linearGradient><pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#ffffff" stroke-opacity=".025" stroke-width="1"/></pattern></defs><rect width="1080" height="1920" fill="url(#bg)"/><rect width="1080" height="1920" fill="url(#grid)"/><circle cx="1000" cy="80" r="280" fill="#b7f36b" opacity=".045"/><rect x="48" y="54" width="8" height="230" rx="4" fill="url(#lime)"/><text x="82" y="105" fill="#f2f5f0" font-size="48" font-weight="900" letter-spacing="3">UTA <tspan fill="#b7f36b">LOG</tspan></text><text x="82" y="158" fill="#8f9f92" font-size="18" letter-spacing="5">YOUR KARAOKE SCORE HISTORY</text><text x="60" y="252" fill="#f5f8f2" font-size="54" font-weight="850">${safeTitle}</text><text x="62" y="306" fill="#b7f36b" font-size="25" font-weight="650">${safeSubtitle}</text><text x="62" y="350" fill="#aab6ac" font-size="20">${safeSummary}</text><path d="M48 370H1032" stroke="#4b604c" stroke-width="2"/><rect x="48" y="${bottom+28}" width="984" height="2" fill="#405243"/><text x="60" y="${height-72}" fill="#b7f36b" font-size="19" font-weight="750" letter-spacing="2">SING IT. LOG IT. OWN IT.</text><text x="1020" y="${height-72}" text-anchor="end" fill="#718075" font-size="16">UTA LOG  /  ${rows.length} RECORDS</text>${chartSvg}${rowSvg}</svg>`;
+ const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'}),url=URL.createObjectURL(blob),img=new Image();
+ img.onload=()=>{const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);URL.revokeObjectURL(url);canvas.toBlob(png=>{if(!png){alert('画像を作成できませんでした');return;}downloadBlob(png,filename+'.png');},'image/png');};
+ img.onerror=()=>{URL.revokeObjectURL(url);alert('画像を作成できませんでした。もう一度お試しください。');};img.src=url;
+}
+let pendingImageChoice=null;
+function chooseImageTop(rows,callback){
+ pendingImageChoice={rows,callback};
+ $('imageSheetNote').textContent=`全${rows.length}件から、上位・最近の件数を選んでください。`;
+ $('imageSheet').classList.add('show');
+}
+function closeImageSheet(){$('imageSheet').classList.remove('show');pendingImageChoice=null;}
+function chooseImageCount(limit){
+ if(!pendingImageChoice)return;
+ const {rows,callback}=pendingImageChoice;
+ closeImageSheet();
+ callback({rows:rows.slice(0,limit),limit,total:rows.length});
+}
+$('imageSheet').addEventListener('click',e=>{if(e.target.id==='imageSheet')closeImageSheet();});
+function rankingRows(machine){const filtered=records.filter(r=>machine==='ALL'||(machine==='DAM_ALL'&&machineGroup(r.machine)==='DAM')||(machine==='JOYSOUND_ALL'&&machineGroup(r.machine)==='JOYSOUND')||r.machine===machine),groups={};filtered.forEach(r=>{const k=songKey(r.song,r.artist);if(!groups[k])groups[k]={song:r.song,artist:r.artist,records:[],best:null};const g=groups[k];g.records.push(r);if(!g.best||Number(r.score)>Number(g.best.score)||(Number(r.score)===Number(g.best.score)&&r.date>g.best.date))g.best=r;});return Object.values(groups).sort((a,b)=>Number(b.best.score)-Number(a.best.score)||a.song.localeCompare(b.song,'ja')).map((g,i)=>({rank:i+1,main:g.song,sub:`${g.artist} ・ ${g.records.length}回歌唱 ・ ${g.best.date} ・ ${g.best.machine}`,score:fmt(g.best.score)+'点'}));}
+function exportAllTimeRankingImage(){const machine=$('rankingMachine').value,label=machine==='ALL'?'全機種':machine==='DAM_ALL'?'DAM全体':machine==='JOYSOUND_ALL'?'JOYSOUND全体':machine;chooseImageTop(rankingRows(machine),chosen=>exportImage('歴代ランキング',label+' ／ 上位'+chosen.limit+'曲',chosen.rows,'utalog-all-time-ranking-'+machine+'-top'+chosen.limit,`上位${chosen.rows.length}曲 ／ 全${chosen.total}曲中`));}
+function exportDailyRankingImage(){const date=$('historyDate').value;if(!date){alert('先に日付を選択してください');return;}const machine=$('machineFilter').value;const list=records.filter(r=>r.date===date&&(machine==='ALL'||r.machine===machine)).sort((a,b)=>Number(b.score)-Number(a.score)||(Number(b.created)||0)-(Number(a.created)||0));const scores=list.map(r=>Number(r.score));const avg=scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:0;const rows=list.map((r,i)=>({rank:i+1,main:r.song,sub:`${r.artist} ・ ${r.machine}`,score:fmt(r.score)+'点'}));chooseImageTop(rows,chosen=>exportImage('DAILY RANKING',date+' ／ 上位'+chosen.limit+'曲',chosen.rows,'utalog-daily-ranking-'+date+'-top'+chosen.limit,`${chosen.rows.length}/${chosen.total}曲表示 ・ 平均 ${fmt(avg)}点 ・ 最高 ${fmt(scores.length?Math.max(...scores):0)}点`));}
+function buildScoreChartImage(list){
+ // Same 70-100 scale as the in-app chart; the floor only drops if a score is below 70.
+ const scores=list.map(r=>Number(r.score));
+ const min=Math.min(70,Math.floor(Math.min(...scores)/10)*10),max=100;
+ const left=140,right=980,top=505,bottom=755,plotW=right-left,plotH=bottom-top;
+ const x=i=>list.length===1?left+plotW/2:left+i*plotW/(list.length-1);
+ const y=v=>top+(max-Math.max(min,Math.min(max,v)))*plotH/(max-min);
+ const gridValues=[];for(let v=min;v<=max;v+=10)gridValues.push(v);
+ const grid=gridValues.map(v=>`<line x1="${left}" y1="${y(v)}" x2="${right}" y2="${y(v)}" stroke="#354036" stroke-width="1.5" stroke-dasharray="5 7"/><text x="${left-16}" y="${y(v)+7}" fill="#9aa59b" font-size="21" text-anchor="end">${v}</text>`).join('');
+ const pts=list.map((r,i)=>`${x(i)},${y(Number(r.score))}`).join(' ');
+ const area=list.length>1?`<polygon points="${left},${bottom} ${pts} ${right},${bottom}" fill="#b7f36b" opacity=".10"/>`:'';
+ const bestScore=Math.max(...scores);
+ const bestIndex=list.findIndex(r=>Number(r.score)===bestScore);
+ const dots=list.map((r,i)=>{const isBest=i===bestIndex;return `<circle cx="${x(i)}" cy="${y(Number(r.score))}" r="${isBest?10:7}" fill="${isBest?'#f5f8f2':'#b7f36b'}" stroke="#101310" stroke-width="3"/>${isBest?`<text x="${Math.max(left+70,Math.min(right-70,x(i)))}" y="${Math.max(top+6,y(Number(r.score))-24)}" fill="#f5f8f2" font-size="23" font-weight="800" text-anchor="middle">${fmt(r.score)}点</text>`:''}`}).join('');
+ const labelIdx=list.length===1?[0]:list.length===2?[0,1]:[0,Math.floor((list.length-1)/2),list.length-1];
+ const labels=[...new Set(labelIdx)].map(i=>`<text x="${x(i)}" y="800" fill="#9aa59b" font-size="20" text-anchor="${i===0?'start':i===list.length-1?'end':'middle'}">${xmlEscape(String(list[i].date||'').replaceAll('-','/'))}</text>`).join('');
+ return `<rect x="48" y="390" width="984" height="460" rx="24" fill="#1b251f" stroke="#344438" stroke-width="1"/><text x="76" y="442" fill="#b7f36b" font-size="24" font-weight="800">点数の推移</text><text x="1000" y="442" fill="#9eada1" font-size="20" text-anchor="end">全${list.length}回 ・ 歌唱日順</text>${grid}${area}<polyline points="${pts}" fill="none" stroke="#b7f36b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>${dots}${labels}`;
+}
+function exportSongMachineRecordsImage(machine){
+ if(!currentSong)return;
+ const list=records.filter(r=>songKey(r.song,r.artist)===songKey(currentSong.song,currentSong.artist)&&r.machine===machine);
+ if(!list.length){alert('この機種の記録がありません');return;}
+ const chronological=[...list].sort((a,b)=>String(a.date).localeCompare(String(b.date))||(Number(a.created)||0)-(Number(b.created)||0));
+ const newest=[...chronological].reverse();
+ const scores=list.map(r=>Number(r.score));
+ const avg=scores.reduce((a,b)=>a+b,0)/scores.length;
+ const rows=newest.map((r,i)=>({rank:i+1,main:r.date,sub:r.memo||'',score:fmt(r.score)+'点'}));
+ const safe=(currentSong.song+'-'+machine).replace(/[\\/:*?"<>|]/g,'_');
+ chooseImageTop(rows,chosen=>exportImage(currentSong.song,currentSong.artist+' ／ '+machine,chosen.rows,'utalog-song-'+safe+'-top'+chosen.limit,`最近${chosen.rows.length}/${chosen.total}件表示 ・ 平均 ${fmt(avg)}点 ・ 最高 ${fmt(Math.max(...scores))}点`,buildScoreChartImage(chronological)));
+}
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-function exportData(){const blob=new Blob([JSON.stringify(records,null,2)],{type:'application/json;charset=utf-8'});downloadBlob(blob,'utalog-backup.json');}
+function exportData(){const data={app:'UTA LOG',version:3,exportedAt:new Date().toISOString(),records,machineMaster,lastMachine:localStorage.getItem(MACHINE_KEY)||''};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'});downloadBlob(blob,'utalog-backup-'+todayLocal()+'.json');}
 const csvHeaders=['id','date','song','artist','machine','score','memo','created'];
 function csvCell(v){const x=String(v??'');return '"'+x.replace(/"/g,'""')+'"';}
-function exportCSV(){const lines=[csvHeaders.map(csvCell).join(','),...records.map(r=>csvHeaders.map(k=>csvCell(r[k])).join(','))];const blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});downloadBlob(blob,'utalog-records.csv');}
+function exportCSV(){const lines=[csvHeaders.map(csvCell).join(','),...records.map(r=>csvHeaders.map(k=>csvCell(r[k])).join(','))];const blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});downloadBlob(blob,'utalog-records-'+todayLocal()+'.csv');}
 function parseCSV(text){const rows=[];let row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){cell+='"';i++;}else if(c==='"')quoted=false;else cell+=c;}else if(c==='"')quoted=true;else if(c===','){row.push(cell);cell='';}else if(c==='\n'){row.push(cell.replace(/\r$/,''));rows.push(row);row=[];cell='';}else cell+=c;}if(cell.length||row.length){row.push(cell.replace(/\r$/,''));rows.push(row);}return rows.filter(r=>r.some(v=>v!==''));}
-function validRecord(r){return !!(r.song&&r.artist&&Number.isFinite(Number(r.score))&&Number(r.score)>=0&&Number(r.score)<=100&&r.date&&r.machine);}
-async function importCSVFile(file){const rows=parseCSV((await file.text()).replace(/^\uFEFF/,''));if(rows.length<2)throw Error('CSVにデータ行がありません');const headers=rows[0].map(x=>x.trim());const idx=Object.fromEntries(headers.map((h,i)=>[h,i]));for(const h of ['date','song','artist','machine','score'])if(idx[h]===undefined)throw Error('必要な列がありません：'+h);const incoming=rows.slice(1).map((row,i)=>{const o={};headers.forEach((h,j)=>o[h]=row[j]??'');return {id:o.id||('csv-'+Date.now().toString(36)+'-'+i+'-'+Math.random().toString(36).slice(2,7)),song:o.song.trim(),artist:o.artist.trim(),machine:o.machine.trim(),score:Number(o.score),date:o.date.trim(),memo:o.memo||'',created:Number(o.created)||Date.now()+i};});if(!incoming.every(validRecord))throw Error('曲名・アーティスト・機種・日付・点数を確認してください。');const replace=confirm(`CSVから${incoming.length}件を読み込みます。\n「OK」＝現在の記録を置き換える\n「キャンセル」＝現在の記録に追加する`);if(replace){records=incoming;}else{const ids=new Set(records.map(r=>String(r.id)));const seen=new Set();const additions=incoming.filter(r=>{const id=String(r.id);if(ids.has(id)||seen.has(id))return false;seen.add(id);return true;});records=[...records,...additions];}save();alert(`読み込みました。現在の記録：${records.length}件`);}
+function isValidDate(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(String(v||'')))return false;const [y,m,d]=String(v).split('-').map(Number);const dt=new Date(y,m-1,d);return dt.getFullYear()===y&&dt.getMonth()===m-1&&dt.getDate()===d;}
+function validRecord(r){return !!(r&&typeof r.song==='string'&&r.song.trim()&&typeof r.artist==='string'&&r.artist.trim()&&typeof r.machine==='string'&&r.machine.trim()&&Number.isFinite(Number(r.score))&&Number(r.score)>=0&&Number(r.score)<=100&&isValidDate(r.date));}
+function normalizeImportedRecords(list){const seen=new Set();return list.map((r,i)=>{let id=String(r.id||'').trim();if(!id||seen.has(id))id='import-'+Date.now().toString(36)+'-'+i+'-'+Math.random().toString(36).slice(2,7);seen.add(id);const machine=r.machine.trim()==='DAM'?'DAM（機種未設定）':r.machine.trim()==='JOYSOUND'?'JOYSOUND（機種未設定）':r.machine.trim();return {id,song:r.song.trim(),artist:r.artist.trim(),machine,score:Number(r.score),date:r.date,memo:typeof r.memo==='string'?r.memo:'',created:Number(r.created)||Date.now()+i};});}
+async function importCSVFile(file){const rows=parseCSV((await file.text()).replace(/^\uFEFF/,''));if(rows.length<2)throw Error('CSVにデータ行がありません');const headers=rows[0].map(x=>x.trim());const idx=Object.fromEntries(headers.map((h,i)=>[h,i]));for(const h of ['date','song','artist','machine','score'])if(idx[h]===undefined)throw Error('必要な列がありません：'+h);const incoming=rows.slice(1).map((row,i)=>{const o={};headers.forEach((h,j)=>o[h]=row[j]??'');return {id:o.id||('csv-'+Date.now().toString(36)+'-'+i+'-'+Math.random().toString(36).slice(2,7)),song:o.song.trim(),artist:o.artist.trim(),machine:o.machine.trim(),score:Number(o.score),date:o.date.trim(),memo:o.memo||'',created:Number(o.created)||Date.now()+i};});if(!incoming.every(validRecord))throw Error('曲名・アーティスト・機種・日付・点数を確認してください。');const normalized=normalizeImportedRecords(incoming);const replace=confirm(`CSVから${normalized.length}件を読み込みます。\n「OK」＝現在の記録を置き換える\n「キャンセル」＝現在の記録に追加する`);if(replace){records=normalized;}else{const ids=new Set(records.map(r=>String(r.id)));const seen=new Set();const additions=normalized.filter(r=>{const id=String(r.id);if(ids.has(id)||seen.has(id))return false;seen.add(id);return true;});records=[...records,...additions];}registerUnknownMachines(records);populateMachineSelects();renderMachineMaster();save();alert(`読み込みました。現在の記録：${records.length}件`);}
 $('csvImportFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{await importCSVFile(f);}catch(err){alert('CSVを読み込めませんでした。\n'+err.message);}e.target.value='';});
-$('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data)||!data.every(validRecord))throw Error('形式が正しくありません');if(!confirm('現在の記録を置き換えて復元しますか？'))return;records=data.map(r=>({...r,machine:r.machine==='DAM'?'DAM（機種未設定）':r.machine==='JOYSOUND'?'JOYSOUND（機種未設定）':r.machine}));save();alert('復元しました');}catch(err){alert('バックアップファイルを読み込めませんでした。\n'+err.message);}e.target.value='';});
-['search','machineFilter','sort'].forEach(id=>$(id).addEventListener('input',renderHistory));
+$('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());const list=Array.isArray(data)?data:data.records;if(!Array.isArray(list)||!list.every(validRecord))throw Error('形式が正しくありません');if(!confirm(`現在の記録を置き換えて、${list.length}件を復元しますか？`))return;if(!Array.isArray(data)&&Array.isArray(data.machineMaster)){machineMaster=data.machineMaster.filter(m=>m&&typeof m.name==='string'&&m.name.trim()&&(m.group==='DAM'||m.group==='JOYSOUND')).map(m=>({name:m.name.trim(),group:m.group}));try{localStorage.setItem(MACHINE_MASTER_KEY,JSON.stringify(machineMaster));}catch(err){}}records=normalizeImportedRecords(list);registerUnknownMachines(records);populateMachineSelects();if(!Array.isArray(data)&&data.lastMachine&&[...$('machine').options].some(o=>o.value===data.lastMachine)){$('machine').value=data.lastMachine;localStorage.setItem(MACHINE_KEY,data.lastMachine);}renderMachineMaster();save();alert('復元しました');}catch(err){alert('バックアップファイルを読み込めませんでした。\n'+err.message);}e.target.value='';});
+['search','machineFilter','sort','historyDate'].forEach(id=>$(id).addEventListener('input',renderHistory));
 $('artistSearch').addEventListener('input',renderArtists);
-$('date').value=new Date().toISOString().slice(0,10);
-renderArtistOptions();render();
+$('artistSongSort').addEventListener('change',renderArtistSongs);
+$('date').value=todayLocal();
+renderArtistOptions();renderSongOptions();render();renderMachineMaster();
 </script>
 </body>
 </html>
